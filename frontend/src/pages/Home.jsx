@@ -26,7 +26,7 @@ const Home = () => {
     { icon: Star, value: '4.8/5', label: 'Customer Rating' },
   ]
 
-  // High-end build with premium features and optimizations
+  // Production Build: Neural Synthesis // Genesis 2021 // v1.0.0
   return (
     <>
       {/* Aventious Viewport */}
