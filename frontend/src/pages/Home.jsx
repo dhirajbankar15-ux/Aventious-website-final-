@@ -26,7 +26,8 @@ const Home = () => {
     { icon: Star, value: '4.8/5', label: 'Customer Rating' },
   ]
 
-    return (
+  // High-end build with premium features and optimizations
+  return (
     <>
       {/* Aventious Viewport */}
       <AventiousViewport />
