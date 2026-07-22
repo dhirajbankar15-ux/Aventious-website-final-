@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { Mail, Phone, MapPin, Send, ArrowRight } from "lucide-react";
+import { Mail, Send, ArrowRight } from "lucide-react";
 
 const containerVariants = {
   hidden: {},
@@ -12,9 +12,7 @@ const itemVariants = {
 };
 
 const contactInfo = [
-  { icon: Mail, label: "hello@aventious.com", href: "mailto:hello@aventious.com" },
-  { icon: Phone, label: "+1 (800) AVENTIOUS", href: "tel:+18002836847" },
-  { icon: MapPin, label: "San Francisco · London · Singapore", href: "#" },
+  { icon: Mail, label: "hr@aventious.com", href: "mailto:hr@aventious.com" },
 ];
 
 const services = [
@@ -28,9 +26,37 @@ export default function Contact() {
   const [selectedService, setSelectedService] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    
+    const formData = new FormData(e.target);
+    const data = {
+      firstName: formData.get('firstName'),
+      lastName: formData.get('lastName'),
+      email: formData.get('email'),
+      company: formData.get('company'),
+      service: selectedService,
+      message: formData.get('message')
+    };
+
+    try {
+      const response = await fetch('http://localhost:3001/api/admin/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+      } else {
+        alert('Failed to submit form. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      alert('Failed to submit form. Please try again.');
+    }
   };
 
   return (
@@ -80,7 +106,7 @@ export default function Contact() {
                   <path d="M9 18c-4.51 2-5-2-7-2"></path>
                 </svg>
               </a>
-              <a href="mailto:hello@aventious.com" className="text-white/60 hover:text-primary transition-colors" aria-label="Email">
+              <a href="mailto:hr@aventious.com" className="text-white/60 hover:text-primary transition-colors" aria-label="Email">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-mail">
                   <rect width="20" height="16" x="2" y="4" rx="2"></rect>
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
@@ -94,7 +120,7 @@ export default function Contact() {
                   key={c.label}
                   variants={itemVariants}
                   href={c.href}
-                  className={`flex items-center gap-4 group ${c.label === "hello@aventious.com" ? "mt-8" : ""}`}
+                  className={`flex items-center gap-4 group ${c.label === "hr@aventious.com" ? "mt-8" : ""}`}
                 >
                   <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
                     <c.icon className="w-5 h-5 text-primary" />
@@ -148,6 +174,7 @@ export default function Contact() {
                       <label className="block text-white/60 text-xs mb-2 uppercase tracking-widest">First Name</label>
                       <input
                         required
+                        name="firstName"
                         type="text"
                         className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors text-sm"
                         placeholder="Alex"
@@ -157,6 +184,7 @@ export default function Contact() {
                       <label className="block text-white/60 text-xs mb-2 uppercase tracking-widest">Last Name</label>
                       <input
                         required
+                        name="lastName"
                         type="text"
                         className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors text-sm"
                         placeholder="Chen"
@@ -167,6 +195,7 @@ export default function Contact() {
                     <label className="block text-white/60 text-xs mb-2 uppercase tracking-widest">Business Email</label>
                     <input
                       required
+                      name="email"
                       type="email"
                       className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors text-sm"
                       placeholder="alex@company.com"
@@ -175,6 +204,7 @@ export default function Contact() {
                   <div>
                     <label className="block text-white/60 text-xs mb-2 uppercase tracking-widest">Company</label>
                     <input
+                      name="company"
                       type="text"
                       className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors text-sm"
                       placeholder="Company Inc."
@@ -202,6 +232,7 @@ export default function Contact() {
                   <div>
                     <label className="block text-white/60 text-xs mb-2 uppercase tracking-widest">Tell Us About Your Project</label>
                     <textarea
+                      name="message"
                       rows={4}
                       className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors text-sm resize-none"
                       placeholder="What are you building? What's the challenge? What does success look like?"

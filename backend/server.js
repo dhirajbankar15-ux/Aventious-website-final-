@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const nodemailer = require('nodemailer');
 require('dotenv').config();
 
 const app = express();
@@ -10,6 +11,15 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../frontend/dist')));
+
+// Email transporter configuration
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
 
 // API Routes
 app.get('/api/health', (req, res) => {
@@ -90,10 +100,36 @@ app.get('/api/admin/users', (req, res) => {
   });
 });
 
-app.post('/api/admin/contact', (req, res) => {
-  const { name, email, company, service, message } = req.body;
-  console.log('New contact submission:', { name, email, company, service, message });
-  res.json({ success: true, message: 'Contact form submitted successfully' });
+app.post('/api/admin/contact', async (req, res) => {
+  const { firstName, lastName, email, company, service, message } = req.body;
+  const fullName = `${firstName} ${lastName}`;
+  
+  console.log('New contact submission:', { fullName, email, company, service, message });
+
+  try {
+    // Send email to hr@aventious.com
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: 'hr@aventious.com',
+      subject: `New Contact Form Submission from ${fullName}`,
+      html: `
+        <h2>New Contact Form Submission</h2>
+        <p><strong>Name:</strong> ${fullName}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Company:</strong> ${company || 'Not provided'}</p>
+        <p><strong>Service of Interest:</strong> ${service || 'Not specified'}</p>
+        <p><strong>Message:</strong></p>
+        <p>${message}</p>
+      `
+    };
+
+    await transporter.sendMail(mailOptions);
+    console.log('Email sent successfully to hr@aventious.com');
+    res.json({ success: true, message: 'Contact form submitted successfully' });
+  } catch (error) {
+    console.error('Error sending email:', error);
+    res.status(500).json({ success: false, message: 'Failed to send email' });
+  }
 });
 
 // Serve frontend for all other routes

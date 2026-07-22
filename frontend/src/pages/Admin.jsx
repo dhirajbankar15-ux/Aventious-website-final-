@@ -48,7 +48,6 @@ const Admin = () => {
   const [settings, setSettings] = useState({
     siteName: 'Aventious',
     contactEmail: 'hello@aventious.com',
-    supportPhone: '+1 (800) AVENTIOUS',
     socialLinks: {
       twitter: 'https://x.com/aventious',
       linkedin: 'https://linkedin.com/company/aventious',

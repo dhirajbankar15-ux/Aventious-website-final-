@@ -37,7 +37,6 @@ const AventiousFooter = () => {
           {/* Contact Info */}
           <div className="space-y-4 text-right">
             <p className="text-white/60">hello@aventious.com</p>
-            <p className="text-white/60">+1 (800) AVENTIOUS</p>
             <p className="text-white/60">© 2026 Aventious. All Rights Reserved.</p>
           </div>
         </div>
